@@ -98,9 +98,5 @@ Important components:
 
 ## License
 
-This repository does not include a license file. If you intend to publish this project, add a `LICENSE` file (e.g. MIT) and update this section.
-
----
-
-If you'd like, I can also add a short `CONTRIBUTING.md`, a default `LICENSE`, or wire an environment variable mechanism for the API base URL.
-
+This project is released under the MIT License. See the full text in the
+[LICENSE](./LICENSE) file.
