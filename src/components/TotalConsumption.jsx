@@ -1,112 +1,113 @@
 import { Box, Typography, Card, CardContent } from "@mui/material";
 import BoltIcon from "@mui/icons-material/Bolt";
 import TrendingUpIcon from "@mui/icons-material/TrendingUp";
+import LocalFireDepartmentIcon from "@mui/icons-material/LocalFireDepartment";
+import { useMemo } from "react";
 
 export const TotalEnergyConsumption = ({ bayData }) => {
-    // Calculate total power consumption
-    const totalPower = bayData.reduce((sum, bay) => sum + bay.data.power, 0);
-    
-    // Calculate number of active bays
-    const activeBays = bayData.filter(bay => bay.data.status === "ON").length;
-    
-    // Calculate average power per active bay
-    const avgPower = activeBays > 0 ? (totalPower / activeBays).toFixed(1) : 0;
+    // TOTAL bays count (denominator)
+    const totalBays = bayData.length;
+
+    // ACTIVE bays (online AND active)
+    const activeBays = bayData.filter(bay => bay.online && bay.active);
+
+    // Total instantaneous power from active bays (Watts)
+    const totalPower = activeBays.reduce((sum, bay) => sum + (bay.power || 0), 0);
+
+    // Average power per active bay
+    const avgPower = activeBays.length > 0 ? (totalPower / activeBays.length).toFixed(1) : 0;
+
+    // Sum accumulated energy from all bays (kWh)
+    const totalEnergy = useMemo(() => {
+        return bayData.reduce((sum, bay) => sum + (bay.accumulatedEnergyUsed ?? 0), 0).toFixed(4);
+    }, [bayData]);
+
+    // Estimated cost (assuming RM 0.50 per kWh)
+    const estimatedCost = (totalEnergy * 0.5).toFixed(2);
 
     return (
-        <Card sx={{
-            minWidth: 300,
-            maxWidth: 480,
-            margin: 1,
-            borderRadius: 3,
-            boxShadow: "0 4px 12px rgba(0,0,0,0.08)",
-            transition: "all 0.3s ease",
-            backgroundColor: "#3B82F6",
-            color: "white",
-            "&:hover": {
-                transform: "translateY(-4px)",
-                boxShadow: "0 12px 24px rgba(36, 129, 251, 0.4)"
-            }
-        }}>
+        <Card
+            sx={{
+                flex: 1,
+                minWidth: 300,
+                maxWidth: 480,
+                margin: 1,
+                borderRadius: 3,
+                backgroundColor: "#000000",
+                color: "white",
+                boxShadow: "0 4px 12px rgba(165,165,165,0.08)",
+                transition: "all 0.3s ease",
+                "&:hover": {
+                    transform: "translateY(-4px)",
+                    boxShadow: "0 12px 24px rgba(173, 175, 76, 0.4)",
+                },
+            }}
+        >
             <CardContent>
-                <Box sx={{ display: "flex", alignItems: "center", gap: 1, mb: 2 }}>
-                    <BoltIcon sx={{ fontSize: 32 }} />
-                    <Typography variant="h6" sx={{ fontWeight: "bold" }}>
-                        Total Energy Consumption
-                    </Typography>
-                </Box>
-
-                {/* Main Power Display */}
-                <Box sx={{ 
-                    mb: 3,
-                    padding: 2,
-                    backgroundColor: "rgba(255, 255, 255, 0.2)",
-                    borderRadius: 2,
-                    backdropFilter: "blur(10px)",
-                    border: "1px solid rgba(255,255,255,0.3)"
-                }}>
-                    <Typography variant="h2" sx={{ fontWeight: "bold", lineHeight: 1 }}>
-                        {totalPower}
-                        <Typography component="span" variant="h5" sx={{ ml: 1, opacity: 0.9 }}>
-                            W
-                        </Typography>
-                    </Typography>
-                    <Typography variant="caption" sx={{ opacity: 0.9, textTransform: "uppercase", letterSpacing: "0.5px" }}>
-                        Current Total
-                    </Typography>
-                </Box>
-
-                {/* Stats Grid */}
+                {/* ONLINE / AVG */}
                 <Box sx={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 2 }}>
-                    {/* Active Bays */}
-                    <Box sx={{ 
-                        padding: 1.5,
-                        backgroundColor: "rgba(255, 255, 255, 0.15)",
-                        borderRadius: 2,
-                        border: "1px solid rgba(255,255,255,0.2)"
-                    }}>
-                        <Typography variant="caption" sx={{ opacity: 0.9, textTransform: "uppercase", fontSize: "0.65rem", letterSpacing: "0.5px" }}>
-                            Active Bays
-                        </Typography>
-                        <Typography variant="h5" sx={{ fontWeight: "bold", mt: 0.5 }}>
-                            {activeBays} / {bayData.length}
+                    <Box>
+                        <Box sx={{ display: "flex", gap: 0.5 }}>
+                            <LocalFireDepartmentIcon sx={{ fontSize: 16, color: "#10B981" }} />
+                            <Typography variant="caption" sx={{ opacity: 0.5 }}>
+                                ACTIVE BAYS
+                            </Typography>
+                        </Box>
+                        <Typography variant="h6">
+                            {activeBays.length}/{totalBays}
                         </Typography>
                     </Box>
 
-                    {/* Average Power */}
-                    <Box sx={{ 
-                        padding: 1.5,
-                        backgroundColor: "rgba(255, 255, 255, 0.15)",
-                        borderRadius: 2,
-                        border: "1px solid rgba(255,255,255,0.2)"
-                    }}>
-                        <Typography variant="caption" sx={{ opacity: 0.9, textTransform: "uppercase", fontSize: "0.65rem", letterSpacing: "0.5px" }}>
-                            Avg per Bay
-                        </Typography>
-                        <Typography variant="h5" sx={{ fontWeight: "bold", mt: 0.5 }}>
-                            {avgPower} W
-                        </Typography>
+                    <Box>
+                        <Box sx={{ display: "flex", gap: 0.5 }}>
+                            <BoltIcon sx={{ fontSize: 16, color: "#FBBF24" }} />
+                            <Typography variant="caption" sx={{ opacity: 0.5 }}>
+                                AVG / BAY
+                            </Typography>
+                        </Box>
+                        <Typography variant="h6">{avgPower} W</Typography>
                     </Box>
                 </Box>
 
-                {/* Energy Cost Estimate (optional) */}
-                <Box sx={{ 
-                    mt: 2,
-                    padding: 1.5,
-                    backgroundColor: "rgba(255, 255, 255, 0.1)",
-                    borderRadius: 2,
-                    display: "flex",
-                    justifyContent: "space-between",
-                    alignItems: "center"
-                }}>
+                {/* REAL-TIME POWER */}
+                <Box sx={{ my: 2 }}>
+                    <Typography variant="h2" fontWeight="bold">
+                        {totalPower}
+                        <span style={{ fontSize: "2rem", opacity: 0.7 }}> W</span>
+                    </Typography>
+                    <Typography variant="body2">Real-time Power</Typography>
+                </Box>
+
+                {/* ACCUMULATED ENERGY */}
+                <Box sx={{ my: 1 }}>
+                    <Typography variant="h5" fontWeight="bold" sx={{ color: "#10B981" }}>
+                        {totalEnergy} kWh
+                    </Typography>
+                    <Typography variant="body2" sx={{ opacity: 0.7 }}>
+                        Energy Consumed
+                    </Typography>
+                </Box>
+
+                {/* ESTIMATED COST */}
+                <Box
+                    sx={{
+                        p: 2,
+                        borderRadius: 2,
+                        backgroundColor: "#0A0A0A",
+                        display: "flex",
+                        justifyContent: "space-between",
+                        mt: 2,
+                    }}
+                >
                     <Box>
-                        <Typography variant="caption" sx={{ opacity: 0.9, fontSize: "0.65rem" }}>
-                            Estimated Cost/Hour
+                        <Typography variant="caption" sx={{ opacity: 0.5 }}>
+                            Estimated Cost
                         </Typography>
-                        <Typography variant="body1" sx={{ fontWeight: "600" }}>
-                            RM {((totalPower / 1000) * 0.50).toFixed(2)}
+                        <Typography variant="h5" sx={{ color: "#FBBF24" }}>
+                            RM {estimatedCost}
                         </Typography>
                     </Box>
-                    <TrendingUpIcon sx={{ opacity: 0.7 }} />
+                    <TrendingUpIcon sx={{ fontSize: 32, color: "#FBBF24" }} />
                 </Box>
             </CardContent>
         </Card>
